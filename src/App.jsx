@@ -256,7 +256,7 @@ function ProfilePage({ go, authStatus, profile }) {
 
       <div className="profile-options">
         <div className="profile-option"><span><Icon name="plans" /> Подписка</span><strong>Не активна</strong></div>
-        <div className="profile-option"><span><Icon name="clock" /> Дата регистрации</span><strong>—</strong></div>
+        <div className="profile-option"><span><Icon name="clock" /> Дата регистрации (тест)</span><strong>{profile?.createdAt && Number.isFinite(Date.parse(profile.createdAt)) ? new Date(profile.createdAt).toLocaleDateString("ru-RU", { timeZone: "UTC" }) : "—"}</strong></div>
         <div className="profile-option"><span><Icon name="headset" /> Поддержка</span><a href="https://t.me/Work_Vpn_Support" style={{ color: "inherit" }}>Написать</a></div>
       </div>
       <button className="button-secondary profile-plans-button" onClick={() => go("plans")}>
@@ -292,7 +292,7 @@ export default function App() {
         if (controller.signal.aborted) return;
         if (response.ok && result.authenticated === true) {
           const user = JSON.parse(new URLSearchParams(initData).get("user") || "null");
-          setProfile({ name: [user?.first_name, user?.last_name].filter(Boolean).join(" "), username: user?.username });
+          setProfile({ name: [user?.first_name, user?.last_name].filter(Boolean).join(" "), username: user?.username, createdAt: result.mode === "test" && typeof result.created_at === "string" ? result.created_at : null });
           setAuthStatus("verified");
         } else {
           setAuthStatus(response.status === 401 ? "rejected" : "error");
