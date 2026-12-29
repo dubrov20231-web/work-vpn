@@ -233,9 +233,10 @@ function ConnectPage({ go }) {
   );
 }
 
-function ProfilePage({ go, authStatus, verify }) {
-  const displayName = "Пользователь WORK";
-  const username = ({ verified: "Telegram подтверждён", pending: "Проверяем…", rejected: "Подпись не подтверждена. Открой приложение заново.", error: "Ошибка соединения", unavailable: "Открой приложение через Telegram" })[authStatus] || "Тестовый аккаунт";
+function ProfilePage({ go, authStatus, profile }) {
+  const displayName = profile?.name || "Пользователь WORK";
+  const username = profile?.username ? `@${profile.username}` : "Аккаунт WORK.VPN";
+  const statusText = ({ verified: "Telegram подтверждён", pending: "Проверяем…", rejected: "Открой приложение заново", error: "Ошибка соединения", unavailable: "Открой приложение через Telegram" })[authStatus];
 
   return (
     <section className="inner-page">
@@ -245,8 +246,7 @@ function ProfilePage({ go, authStatus, verify }) {
         <span className="eyebrow">WORK ACCOUNT</span>
         <h1 style={{ color: "#e5efff" }}>{displayName}</h1>
         <p>{username}</p>
-        <p>Тест: подписанные данные Telegram будут переданы серверу для проверки без записи в базу.</p>
-        <button className="button-secondary" disabled={authStatus === "pending"} onClick={verify}>Проверить Telegram</button>
+        <p>{statusText}</p>
         <div className="profile-badge"><Icon name="crown" size={16} /> STANDARD ACCOUNT</div>
       </div>
 
@@ -270,32 +270,40 @@ export default function App() {
   const [page, setPage] = useState("home");
   const [authStatus, setAuthStatus] = useState("pending");
 
+  const [profile, setProfile] = useState(null);
+
   useEffect(() => {
     const tg = window.Telegram?.WebApp;
-    if (tg) {
-      tg.ready();
-      tg.expand();
-      setAuthStatus(tg.initData ? "ready" : "unavailable");
-    } else {
-      setAuthStatus("unavailable");
-    }
-  }, []);
-
-  async function verify() {
-    const initData = window.Telegram?.WebApp?.initData;
+    tg?.ready();
+    tg?.expand();
+    const initData = tg?.initData;
     if (!initData) { setAuthStatus("unavailable"); return; }
-    setAuthStatus("pending");
-    try {
-      const response = await fetch("https://work-vpn-bot-production.up.railway.app/auth/telegram", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ initData }),
-        cache: "no-store"
-      });
-      const result = await response.json();
-      setAuthStatus(response.ok && result.authenticated === true ? "verified" : response.status === 401 ? "rejected" : "error");
-    } catch { setAuthStatus("error"); }
-  }
+    const controller = new AbortController();
+    async function verify() {
+      try {
+        const response = await fetch("https://work-vpn-bot-production.up.railway.app/auth/telegram", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ initData }),
+          cache: "no-store",
+          signal: controller.signal
+        });
+        const result = await response.json();
+        if (controller.signal.aborted) return;
+        if (response.ok && result.authenticated === true) {
+          const user = JSON.parse(new URLSearchParams(initData).get("user") || "null");
+          setProfile({ name: [user?.first_name, user?.last_name].filter(Boolean).join(" "), username: user?.username });
+          setAuthStatus("verified");
+        } else {
+          setAuthStatus(response.status === 401 ? "rejected" : "error");
+        }
+      } catch {
+        if (!controller.signal.aborted) setAuthStatus("error");
+      }
+    }
+    verify();
+    return () => controller.abort();
+  }, []);
 
   return (
     <main className="app-shell">
@@ -303,7 +311,7 @@ export default function App() {
       {page === "home" && <HomePage go={setPage} />}
       {page === "plans" && <PlansPage go={setPage} />}
       {page === "connect" && <ConnectPage go={setPage} />}
-      {page === "profile" && <ProfilePage go={setPage} authStatus={authStatus} verify={verify} />}
+      {page === "profile" && <ProfilePage go={setPage} authStatus={authStatus} profile={profile} />}
 
       <nav className="bottom-nav">
         {tabs.map((tab) => (
