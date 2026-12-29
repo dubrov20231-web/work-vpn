@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import "./App.css";
 
@@ -234,9 +233,9 @@ function ConnectPage({ go }) {
   );
 }
 
-function ProfilePage({ go, authStatus }) {
+function ProfilePage({ go, authStatus, verify }) {
   const displayName = "Пользователь WORK";
-  const username = authStatus === "verified" ? "Telegram подтверждён" : "Тестовый аккаунт";
+  const username = ({ verified: "Telegram подтверждён", pending: "Проверяем…", rejected: "Подпись не подтверждена. Открой приложение заново.", error: "Ошибка соединения", unavailable: "Открой приложение через Telegram" })[authStatus] || "Тестовый аккаунт";
 
   return (
     <section className="inner-page">
@@ -244,13 +243,15 @@ function ProfilePage({ go, authStatus }) {
       <div className="profile-card">
         <div className="profile-avatar"><Icon name="user" size={38} /></div>
         <span className="eyebrow">WORK ACCOUNT</span>
-        <h1>{displayName}</h1>
+        <h1 style={{ color: "#e5efff" }}>{displayName}</h1>
         <p>{username}</p>
+        <p>Тест: подписанные данные Telegram будут переданы серверу для проверки без записи в базу.</p>
+        <button className="button-secondary" disabled={authStatus === "pending"} onClick={verify}>Проверить Telegram</button>
         <div className="profile-badge"><Icon name="crown" size={16} /> STANDARD ACCOUNT</div>
       </div>
 
       <div className="section-heading profile-heading">
-        <div><span className="eyebrow">ACCOUNT DETAILS</span><h2>Мой аккаунт</h2></div>
+        <div><span className="eyebrow">ACCOUNT DETAILS</span><h2 style={{ color: "#e5efff" }}>Мой аккаунт</h2></div>
       </div>
 
       <div className="profile-options">
@@ -280,13 +281,29 @@ export default function App() {
     }
   }, []);
 
+  async function verify() {
+    const initData = window.Telegram?.WebApp?.initData;
+    if (!initData) { setAuthStatus("unavailable"); return; }
+    setAuthStatus("pending");
+    try {
+      const response = await fetch("https://work-vpn-bot-production.up.railway.app/auth/telegram", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ initData }),
+        cache: "no-store"
+      });
+      const result = await response.json();
+      setAuthStatus(response.ok && result.authenticated === true ? "verified" : response.status === 401 ? "rejected" : "error");
+    } catch { setAuthStatus("error"); }
+  }
+
   return (
     <main className="app-shell">
       <div className="background-glow" />
       {page === "home" && <HomePage go={setPage} />}
       {page === "plans" && <PlansPage go={setPage} />}
       {page === "connect" && <ConnectPage go={setPage} />}
-      {page === "profile" && <ProfilePage go={setPage} authStatus={authStatus} />}
+      {page === "profile" && <ProfilePage go={setPage} authStatus={authStatus} verify={verify} />}
 
       <nav className="bottom-nav">
         {tabs.map((tab) => (
