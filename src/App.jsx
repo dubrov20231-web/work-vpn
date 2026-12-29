@@ -234,12 +234,9 @@ function ConnectPage({ go }) {
   );
 }
 
-function ProfilePage({ go }) {
-  const tgUser = window.Telegram?.WebApp?.initDataUnsafe?.user;
-  const displayName = tgUser
-    ? [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ")
-    : "Пользователь WORK";
-  const username = tgUser?.username ? `@${tgUser.username}` : "Аккаунт WORK.VPN";
+function ProfilePage({ go, authStatus }) {
+  const displayName = "Пользователь WORK";
+  const username = authStatus === "verified" ? "Telegram подтверждён" : "Тестовый аккаунт";
 
   return (
     <section className="inner-page">
@@ -270,12 +267,16 @@ function ProfilePage({ go }) {
 
 export default function App() {
   const [page, setPage] = useState("home");
+  const [authStatus, setAuthStatus] = useState("pending");
 
   useEffect(() => {
     const tg = window.Telegram?.WebApp;
     if (tg) {
       tg.ready();
       tg.expand();
+      setAuthStatus(tg.initData ? "ready" : "unavailable");
+    } else {
+      setAuthStatus("unavailable");
     }
   }, []);
 
@@ -285,7 +286,7 @@ export default function App() {
       {page === "home" && <HomePage go={setPage} />}
       {page === "plans" && <PlansPage go={setPage} />}
       {page === "connect" && <ConnectPage go={setPage} />}
-      {page === "profile" && <ProfilePage go={setPage} />}
+      {page === "profile" && <ProfilePage go={setPage} authStatus={authStatus} />}
 
       <nav className="bottom-nav">
         {tabs.map((tab) => (
