@@ -1,22 +1,24 @@
-import { useState } from "react";
+
+import { useEffect, useState } from "react";
 import "./App.css";
 
 function Icon({ name, size = 22 }) {
   const paths = {
+    home: <><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V10Z" /></>,
+    plans: <><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5v-12Z" /><path d="M4 6h16M8 10h8M8 14h5" /></>,
+    connect: <><circle cx="12" cy="12" r="9" /><path d="M8 12h8m-3-3 3 3-3 3" /></>,
+    user: <><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></>,
     bell: <><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" /><path d="M10 21h4" /></>,
-    crown: <path d="m2 8 5 4 5-8 5 8 5-4-2 12H4L2 8Z" />,
+    crown: <><path d="m2 8 5 4 5-8 5 8 5-4-2 12H4L2 8Z" /><path d="M4 16h16" /></>,
     bolt: <path d="m13 2-9 12h7l-1 8 10-13h-7l1-7Z" />,
     shield: <><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" /><path d="m9 12 2 2 4-4" /></>,
     globe: <><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18" /></>,
-    headset: <><path d="M3 13v-2a9 9 0 0 1 18 0v2" /><rect x="3" y="12" width="4" height="7" rx="2" /><rect x="17" y="12" width="4" height="7" rx="2" /></>,
+    headset: <><path d="M3 13v-2a9 9 0 0 1 18 0v2" /><rect x="3" y="12" width="4" height="7" rx="2" /><rect x="17" y="12" width="4" height="7" rx="2" /><path d="M17 19c0 2-2 3-5 3" /></>,
     arrow: <><path d="M5 12h14M13 5l7 7-7 7" /></>,
-    home: <><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V10Z" /></>,
-    cards: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 10h18M7 15h4" /></>,
-    connect: <><circle cx="12" cy="12" r="9" /><path d="M8 12h8M12 8v8" /></>,
-    user: <><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></>,
     back: <><path d="m15 18-6-6 6-6" /><path d="M9 12h12" /></>,
     check: <path d="m5 12 4 4L19 6" />,
-    star: <path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z" />,
+    clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
+    copy: <><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" /></>,
   };
 
   return (
@@ -36,285 +38,254 @@ function Icon({ name, size = 22 }) {
   );
 }
 
-const features = [
-  {
-    icon: "bolt",
-    title: "Высокая скорость",
-    text: "Комфортная работа в сети",
-  },
-  {
-    icon: "shield",
-    title: "Защита данных",
-    text: "Дополнительная приватность",
-  },
-  {
-    icon: "globe",
-    title: "Свобода доступа",
-    text: "Удобное управление подключением",
-  },
-  {
-    icon: "headset",
-    title: "Поддержка",
-    text: "Помощь по вопросам сервиса",
-  },
-];
-
 const tabs = [
   { id: "home", label: "Главная", icon: "home" },
-  { id: "plans", label: "Тарифы", icon: "cards" },
+  { id: "plans", label: "Тарифы", icon: "plans" },
   { id: "connect", label: "Подключение", icon: "connect" },
   { id: "profile", label: "Профиль", icon: "user" },
 ];
 
+const features = [
+  { icon: "bolt", title: "Высокая скорость", text: "Комфортная работа в сети" },
+  { icon: "shield", title: "Безопасность", text: "Защита соединения" },
+  { icon: "globe", title: "Свобода доступа", text: "Больше возможностей" },
+  { icon: "headset", title: "Поддержка 24/7", text: "Помощь в любое время" },
+];
+
+function Brand({ compact = false }) {
+  return (
+    <div className={`brand ${compact ? "brand-compact" : ""}`}>
+      <div className="brand-symbol">W</div>
+      <div className="brand-wordmark">WORK<span>.</span>VPN</div>
+      {!compact && <div className="brand-caption">PREMIUM DIGITAL EXPERIENCE</div>}
+    </div>
+  );
+}
+
+function Header({ title, subtitle, onBack }) {
+  return (
+    <header className="page-header">
+      {onBack ? (
+        <button className="icon-button" onClick={onBack} aria-label="Назад">
+          <Icon name="back" />
+        </button>
+      ) : (
+        <Brand compact />
+      )}
+      <div className="header-text">
+        <span>{title}</span>
+        {subtitle && <small>{subtitle}</small>}
+      </div>
+      <button className="icon-button notification-button" aria-label="Уведомления">
+        <Icon name="bell" />
+        <i />
+      </button>
+    </header>
+  );
+}
+
+function HomePage({ go }) {
+  return (
+    <>
+      <section className="hero">
+        <div className="hero-grid" />
+        <div className="hero-glow hero-glow-a" />
+        <div className="hero-glow hero-glow-b" />
+        <div className="hero-stars">
+          <i /><i /><i /><i /><i /><i /><i />
+        </div>
+
+        <Header title="ТВОЁ ПРОСТРАНСТВО" subtitle="Добро пожаловать в WORK.VPN" />
+
+        <div className="hero-center">
+          <Brand />
+          <div className="hero-status">
+            <span className="status-dot" />
+            PREMIUM DIGITAL SERVICE
+          </div>
+        </div>
+
+        <div className="hero-bottom-line">
+          <span>WORK WITHOUT LIMITS</span>
+          <span className="hero-line" />
+          <span>01 / 04</span>
+        </div>
+      </section>
+
+      <section className="page-content home-content">
+        <article className="premium-card">
+          <div className="premium-card-glow" />
+          <div className="premium-top">
+            <span className="premium-label">
+              <Icon name="crown" size={17} /> PREMIUM ACCESS
+            </span>
+            <span className="premium-index">01</span>
+          </div>
+          <div className="premium-main">
+            <div>
+              <h1>WORK <span>Premium</span></h1>
+              <p>Больше возможностей.<br />Больше свободы.</p>
+            </div>
+            <div className="premium-emblem">
+              <Icon name="crown" size={43} />
+            </div>
+          </div>
+          <button className="button-primary" onClick={() => go("plans")}>
+            Выбрать подписку <Icon name="arrow" size={19} />
+          </button>
+          <div className="premium-card-foot">
+            <span>WORK.VPN MEMBERSHIP</span>
+            <span>EXCLUSIVE EXPERIENCE</span>
+          </div>
+        </article>
+
+        <div className="section-heading">
+          <div>
+            <span className="eyebrow">ПРЕИМУЩЕСТВА</span>
+            <h2>Всё необходимое</h2>
+          </div>
+          <span className="section-count">04 FEATURES</span>
+        </div>
+
+        <div className="feature-grid">
+          {features.map((feature, index) => (
+            <article className="feature-card" key={feature.title}>
+              <div className="feature-card-top">
+                <div className="feature-icon"><Icon name={feature.icon} size={24} /></div>
+                <span>0{index + 1}</span>
+              </div>
+              <strong>{feature.title}</strong>
+              <small>{feature.text}</small>
+            </article>
+          ))}
+        </div>
+
+        <button className="promo-card" onClick={() => go("connect")}>
+          <div className="promo-decoration">W</div>
+          <div className="promo-copy">
+            <span className="eyebrow">YOUR DIGITAL SPACE</span>
+            <strong>WORK.VPN</strong>
+            <small>Технологии для нового уровня</small>
+          </div>
+          <span className="promo-arrow"><Icon name="arrow" size={22} /></span>
+        </button>
+      </section>
+    </>
+  );
+}
+
+function PlansPage({ go }) {
+  const plans = [
+    { name: "1 месяц", price: "299 ₽", note: "Для знакомства", tag: "" },
+    { name: "3 месяца", price: "799 ₽", note: "Выгодный выбор", tag: "POPULAR" },
+    { name: "12 месяцев", price: "2 499 ₽", note: "Максимум выгоды", tag: "BEST VALUE" },
+  ];
+
+  return (
+    <section className="inner-page">
+      <Header title="ТАРИФЫ" subtitle="Выбери свой уровень возможностей" onBack={() => go("home")} />
+      <div className="inner-intro">
+        <span className="eyebrow">WORK MEMBERSHIP</span>
+        <h1>Твой доступ.<br /><span>Твои правила.</span></h1>
+        <p>Выбери подходящий вариант подписки WORK.VPN.</p>
+      </div>
+      <div className="plans-list">
+        {plans.map((plan, index) => (
+          <article className={`plan-card ${index === 1 ? "plan-featured" : ""}`} key={plan.name}>
+            <div className="plan-top">
+              <span className="plan-number">0{index + 1} / PLAN</span>
+              {plan.tag && <span className="plan-tag">{plan.tag}</span>}
+            </div>
+            <h2>{plan.name}</h2>
+            <p>{plan.note}</p>
+            <div className="plan-price">{plan.price}</div>
+            <button className="button-secondary" onClick={() => go("profile")}>
+              Выбрать тариф <Icon name="arrow" size={18} />
+            </button>
+          </article>
+        ))}
+      </div>
+      <p className="demo-disclaimer">Демонстрационные тарифы интерфейса. Оплата пока не подключена.</p>
+    </section>
+  );
+}
+
+function ConnectPage({ go }) {
+  return (
+    <section className="inner-page">
+      <Header title="ПОДКЛЮЧЕНИЕ" subtitle="Управление соединением" onBack={() => go("home")} />
+      <div className="connect-visual">
+        <div className="connect-ring ring-one" />
+        <div className="connect-ring ring-two" />
+        <div className="connect-core"><Icon name="shield" size={54} /></div>
+        <span className="connect-status"><i /> ОЖИДАНИЕ ПОДКЛЮЧЕНИЯ</span>
+      </div>
+      <div className="connect-panel">
+        <span className="eyebrow">CONNECTION CENTER</span>
+        <h1>Всё готово<br /><span>к работе</span></h1>
+        <p>Здесь будет управление подключением после настройки сервиса.</p>
+        <div className="connect-info">
+          <div><span>Статус</span><strong>Не подключено</strong></div>
+          <div><span>Сервис</span><strong>WORK.VPN</strong></div>
+        </div>
+        <div className="demo-disclaimer">Демонстрационный экран. Реальное подключение ещё не настроено.</div>
+      </div>
+    </section>
+  );
+}
+
+function ProfilePage({ go }) {
+  const tgUser = window.Telegram?.WebApp?.initDataUnsafe?.user;
+  const displayName = tgUser
+    ? [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ")
+    : "Пользователь WORK";
+  const username = tgUser?.username ? `@${tgUser.username}` : "Аккаунт WORK.VPN";
+
+  return (
+    <section className="inner-page">
+      <Header title="ПРОФИЛЬ" subtitle="Твой личный кабинет" onBack={() => go("home")} />
+      <div className="profile-card">
+        <div className="profile-avatar"><Icon name="user" size={38} /></div>
+        <span className="eyebrow">WORK ACCOUNT</span>
+        <h1>{displayName}</h1>
+        <p>{username}</p>
+        <div className="profile-badge"><Icon name="crown" size={16} /> STANDARD ACCOUNT</div>
+      </div>
+
+      <div className="section-heading profile-heading">
+        <div><span className="eyebrow">ACCOUNT DETAILS</span><h2>Мой аккаунт</h2></div>
+      </div>
+
+      <div className="profile-options">
+        <div className="profile-option"><span><Icon name="plans" /> Подписка</span><strong>Не активна</strong></div>
+        <div className="profile-option"><span><Icon name="clock" /> Дата регистрации</span><strong>—</strong></div>
+        <div className="profile-option"><span><Icon name="headset" /> Поддержка</span><strong>Скоро</strong></div>
+      </div>
+      <button className="button-secondary profile-plans-button" onClick={() => go("plans")}>
+        Посмотреть тарифы <Icon name="arrow" size={18} />
+      </button>
+    </section>
+  );
+}
+
 export default function App() {
   const [page, setPage] = useState("home");
 
-  const tg = window.Telegram?.WebApp;
-
-  if (tg) {
-    tg.ready();
-    tg.expand();
-  }
+  useEffect(() => {
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+  }, []);
 
   return (
     <main className="app-shell">
-      <div className="ambient ambient-one" />
-      <div className="ambient ambient-two" />
-
-      {page === "home" && (
-        <>
-          <header className="hero">
-            <div className="hero-stars" />
-
-            <div className="brand-lockup">
-              <div className="brand-mark">W</div>
-              <div className="brand-name">
-                WORK<span>.</span>VPN
-              </div>
-              <div className="brand-caption">YOUR DIGITAL FREEDOM</div>
-            </div>
-
-            <button className="notification-button" aria-label="Уведомления">
-              <Icon name="bell" size={23} />
-              <span className="notification-dot" />
-            </button>
-
-            <div className="earth-wrap">
-              <div className="earth-atmosphere" />
-              <img
-                className="earth-image"
-                src="https://hi-news.ru/wp-content/uploads/2016/06/Zemlya.jpg"
-                alt="Планета Земля"
-              />
-              <div className="earth-bottom-fade" />
-            </div>
-
-            <div className="hero-bottom-glow" />
-          </header>
-
-          <section className="content">
-            <div className="welcome-row">
-              <div>
-                <span className="eyebrow">ЛИЧНЫЙ КАБИНЕТ</span>
-                <h2>Добро пожаловать</h2>
-              </div>
-              <div className="online-status">
-                <span />
-                Сервис
-              </div>
-            </div>
-
-            <article className="premium-card">
-              <div className="premium-orbit orbit-one" />
-              <div className="premium-orbit orbit-two" />
-
-              <div className="premium-copy">
-                <div className="premium-pill">
-                  <Icon name="crown" size={16} />
-                  <span>PREMIUM</span>
-                </div>
-
-                <h1>WORK Premium</h1>
-                <p>
-                  Больше возможностей.
-                  <br />
-                  Больше свободы.
-                </p>
-
-                <button
-                  className="primary-button"
-                  onClick={() => setPage("plans")}
-                >
-                  Выбрать подписку
-                  <Icon name="arrow" size={20} />
-                </button>
-              </div>
-
-              <div className="premium-symbol">
-                <Icon name="crown" size={88} />
-              </div>
-
-              <div className="premium-card-label">
-                WORK.VPN <span>MEMBERSHIP</span>
-              </div>
-            </article>
-
-            <div className="section-heading">
-              <div>
-                <span className="eyebrow">ПРЕИМУЩЕСТВА</span>
-                <h2>Всё необходимое</h2>
-              </div>
-              <span className="section-count">04</span>
-            </div>
-
-            <section className="feature-grid">
-              {features.map((feature, index) => (
-                <button
-                  className="feature-card"
-                  key={feature.title}
-                  onClick={() => setPage("connect")}
-                >
-                  <span className="feature-top">
-                    <span className="feature-icon">
-                      <Icon name={feature.icon} size={25} />
-                    </span>
-                    <span className="feature-number">
-                      0{index + 1}
-                    </span>
-                  </span>
-
-                  <strong>{feature.title}</strong>
-                  <small>{feature.text}</small>
-                  <span className="feature-arrow">↗</span>
-                </button>
-              ))}
-            </section>
-
-            <button
-              className="promo-banner"
-              onClick={() => setPage("plans")}
-            >
-              <span className="promo-copy">
-                <span className="eyebrow">WORK.VPN EXPERIENCE</span>
-                <strong>Твой мир.</strong>
-                <strong className="promo-blue">Твои правила.</strong>
-                <span className="promo-link">
-                  Подробнее <Icon name="arrow" size={17} />
-                </span>
-              </span>
-              <span className="promo-globe">
-                <Icon name="globe" size={90} />
-              </span>
-            </button>
-
-            <div className="home-footer">
-              <span>WORK.VPN</span>
-              <span>PREMIUM DIGITAL EXPERIENCE</span>
-            </div>
-          </section>
-        </>
-      )}
-
-      {page !== "home" && (
-        <section className="subpage">
-          <div className="subpage-top">
-            <button
-              className="back-button"
-              onClick={() => setPage("home")}
-            >
-              <Icon name="back" size={20} />
-              На главную
-            </button>
-            <div className="subpage-logo">
-              WORK<span>.</span>VPN
-            </div>
-          </div>
-
-          {page === "plans" && (
-            <>
-              <span className="eyebrow">WORK.VPN MEMBERSHIP</span>
-              <h1 className="subpage-title">Тарифы</h1>
-              <p className="subpage-description">
-                Выбери подходящий вариант подписки.
-              </p>
-
-              <div className="plan-card">
-                <div className="plan-card-top">
-                  <div className="premium-pill">
-                    <Icon name="crown" size={15} />
-                    PREMIUM
-                  </div>
-                  <span className="plan-badge">РЕКОМЕНДУЕМ</span>
-                </div>
-                <h2>WORK Premium</h2>
-                <p>Премиальный доступ к возможностям сервиса.</p>
-                <div className="plan-divider" />
-                <div className="plan-benefit">
-                  <Icon name="check" size={17} /> Управление подпиской
-                </div>
-                <div className="plan-benefit">
-                  <Icon name="check" size={17} /> Удобный личный кабинет
-                </div>
-                <div className="plan-benefit">
-                  <Icon name="check" size={17} /> Поддержка пользователей
-                </div>
-                <button className="primary-button" onClick={() => setPage("connect")}>
-                  Продолжить <Icon name="arrow" size={19} />
-                </button>
-              </div>
-              <p className="demo-caption">
-                Демонстрационный интерфейс. Подключение оплаты появится после настройки сервиса.
-              </p>
-            </>
-          )}
-
-          {page === "connect" && (
-            <>
-              <span className="eyebrow">WORK.VPN</span>
-              <h1 className="subpage-title">Подключение</h1>
-              <p className="subpage-description">
-                Здесь будет отображаться информация о подключении.
-              </p>
-              <div className="info-card">
-                <div className="info-icon"><Icon name="connect" size={28} /></div>
-                <h2>Пока не подключено</h2>
-                <p>Раздел подключения будет активирован после настройки сервиса.</p>
-                <span className="coming-soon">СКОРО</span>
-              </div>
-            </>
-          )}
-
-          {page === "profile" && (
-            <>
-              <span className="eyebrow">ЛИЧНЫЙ КАБИНЕТ</span>
-              <h1 className="subpage-title">Профиль</h1>
-              <p className="subpage-description">
-                Информация о твоём аккаунте.
-              </p>
-              <div className="info-card profile-card">
-                <div className="profile-avatar">
-                  <Icon name="user" size={34} />
-                </div>
-                <h2>{tg?.initDataUnsafe?.user?.first_name || "Пользователь"}</h2>
-                <p>
-                  {tg?.initDataUnsafe?.user?.username
-                    ? `@${tg.initDataUnsafe.user.username}`
-                    : "WORK.VPN account"}
-                </p>
-                <div className="plan-divider" />
-                <div className="profile-line">
-                  <span>Статус аккаунта</span>
-                  <strong>Создан</strong>
-                </div>
-                <div className="profile-line">
-                  <span>Подписка</span>
-                  <strong>Не активна</strong>
-                </div>
-              </div>
-            </>
-          )}
-        </section>
-      )}
+      <div className="background-glow" />
+      {page === "home" && <HomePage go={setPage} />}
+      {page === "plans" && <PlansPage go={setPage} />}
+      {page === "connect" && <ConnectPage go={setPage} />}
+      {page === "profile" && <ProfilePage go={setPage} />}
 
       <nav className="bottom-nav">
         {tabs.map((tab) => (
@@ -325,6 +296,7 @@ export default function App() {
           >
             <Icon name={tab.icon} size={22} />
             <span>{tab.label}</span>
+            {page === tab.id && <i className="nav-indicator" />}
           </button>
         ))}
       </nav>
