@@ -41,15 +41,15 @@ function Icon({ name, size = 22 }) {
 const tabs = [
   { id: "home", label: "Главная", icon: "home" },
   { id: "plans", label: "Тарифы", icon: "plans" },
-  { id: "connect", label: "Подключение", icon: "connect" },
+  { id: "connect", label: "Мои ключи", icon: "connect" },
   { id: "profile", label: "Профиль", icon: "user" },
 ];
 
 const features = [
-  { icon: "bolt", title: "Высокая скорость", text: "Комфортная работа в сети" },
-  { icon: "shield", title: "Безопасность", text: "Защита соединения" },
-  { icon: "globe", title: "Свобода доступа", text: "Больше возможностей" },
-  { icon: "headset", title: "Поддержка 24/7", text: "Помощь в любое время" },
+  { icon: "bolt", title: "Личный кабинет", text: "Информация об аккаунте" },
+  { icon: "shield", title: "Мои ключи", text: "Просмотр доступных ключей" },
+  { icon: "globe", title: "Удобный интерфейс", text: "Всё в одном месте" },
+  { icon: "headset", title: "Поддержка", text: "Связь с командой" },
 ];
 
 function Brand({ compact = false }) {
@@ -124,7 +124,7 @@ function HomePage({ go }) {
           <div className="premium-main">
             <div>
               <h1>WORK <span>Premium</span></h1>
-              <p>Больше возможностей.<br />Больше свободы.</p>
+              <p>Всё в одном месте.<br />Больше свободы.</p>
             </div>
             <div className="premium-emblem">
               <Icon name="crown" size={43} />
@@ -213,22 +213,22 @@ function PlansPage({ go }) {
 function ConnectPage({ go }) {
   return (
     <section className="inner-page">
-      <Header title="ПОДКЛЮЧЕНИЕ" subtitle="Управление соединением" onBack={() => go("home")} />
+      <Header title="МОИ КЛЮЧИ" subtitle="Информация о ключах" onBack={() => go("home")} />
       <div className="connect-visual">
         <div className="connect-ring ring-one" />
         <div className="connect-ring ring-two" />
         <div className="connect-core"><Icon name="shield" size={54} /></div>
-        <span className="connect-status"><i /> ОЖИДАНИЕ ПОДКЛЮЧЕНИЯ</span>
+        <span className="connect-status"><i /> НЕТ АКТИВНЫХ КЛЮЧЕЙ</span>
       </div>
       <div className="connect-panel">
-        <span className="eyebrow">CONNECTION CENTER</span>
-        <h1>Всё готово<br /><span>к работе</span></h1>
-        <p>Здесь будет управление подключением после настройки сервиса.</p>
+        <span className="eyebrow">MY KEYS</span>
+        <h1>Твои<br /><span>ключи</span></h1>
+        <p>Здесь будут отображаться данные твоих ключей.</p>
         <div className="connect-info">
-          <div><span>Статус</span><strong>Не подключено</strong></div>
+          <div><span>Статус</span><strong>Нет ключей</strong></div>
           <div><span>Сервис</span><strong>WORK.VPN</strong></div>
         </div>
-        <div className="demo-disclaimer">Демонстрационный экран. Реальное подключение ещё не настроено.</div>
+        <div className="demo-disclaimer">Демонстрационный экран. Выдача ключей не подключена.</div>
       </div>
     </section>
   );
@@ -259,7 +259,7 @@ function ProfilePage({ go }) {
       <div className="profile-options">
         <div className="profile-option"><span><Icon name="plans" /> Подписка</span><strong>Не активна</strong></div>
         <div className="profile-option"><span><Icon name="clock" /> Дата регистрации</span><strong>—</strong></div>
-        <div className="profile-option"><span><Icon name="headset" /> Поддержка</span><strong>Скоро</strong></div>
+        <div className="profile-option"><span><Icon name="headset" /> Поддержка</span><a href="https://t.me/Work_Vpn_Support" style={{ color: "inherit" }}>Написать</a></div>
       </div>
       <button className="button-secondary profile-plans-button" onClick={() => go("plans")}>
         Посмотреть тарифы <Icon name="arrow" size={18} />
