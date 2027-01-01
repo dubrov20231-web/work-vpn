@@ -1,10 +1,19 @@
 export const TERMS_VERSION = 'preview-2026-12-30-2';
 export const PLANS = [
-  { id: 'w1', name: '1 неделя', price: '200 ₽', days: 7, note: '7 дней доступа' },
+  { id: 'w1', name: '1 неделя', price: '199 ₽', days: 7, note: '7 дней доступа' },
   { id: 'm1', name: '1 месяц', price: '399 ₽', days: 30, note: '30 дней доступа', tag: 'POPULAR' },
   { id: 'm6', name: '6 месяцев', price: '1 999 ₽', days: 180, note: '180 дней доступа' },
   { id: 'm12', name: '1 год', price: '2 990 ₽', days: 365, note: '365 дней доступа', tag: 'BEST VALUE' },
 ];
+export const VIP_PLANS = [
+  { id: 'vip1', name: '1 месяц', price: '1 000 ₽', days: 30, note: '30 дней доступа' },
+  { id: 'vip2', name: '2 месяца', price: '2 000 ₽', days: 60, note: '60 дней доступа' },
+  { id: 'vip3', name: '3 месяца', price: '3 000 ₽', days: 90, note: '90 дней доступа' },
+  { id: 'vip5', name: '5 месяцев', price: '5 000 ₽', days: 150, note: '150 дней доступа' },
+  { id: 'vip12', name: '1 год', price: '10 000 ₽', days: 365, note: '365 дней доступа', tag: 'ВЫГОДНО' },
+];
+export const ALL_PLANS = [...PLANS, ...VIP_PLANS];
+export const isVipPlan = id => VIP_PLANS.some(plan => plan.id === id);
 const base = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
 export const apiConfigured = Boolean(base);
 const previewStorageKey = 'workvpn.preview.account.v2';

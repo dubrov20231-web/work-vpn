@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import { apiConfigured, callApi, TERMS_VERSION, PLANS, buildPreviewProfile, readPreviewProfile, savePreviewProfile, formatDate, formatExpiry, isActive } from "./workApi";
+import { apiConfigured, callApi, TERMS_VERSION, PLANS, VIP_PLANS, ALL_PLANS, isVipPlan, buildPreviewProfile, readPreviewProfile, savePreviewProfile, formatDate, formatExpiry, isActive } from "./workApi";
 import "./App.css";
 
 function Icon({ name, size = 22 }) {
@@ -184,15 +184,32 @@ function Section({ title, subtitle, go, children }) {
 }
 
 function PlansPage({ go, profile, selectPlan, busy }) {
+  const [category, setCategory] = useState("standard");
+  const [chosenVip, setChosenVip] = useState(null);
+  const vip = category === "vip";
   return <Section title="ТАРИФЫ" subtitle="Управление подпиской" go={go}>
     <div className="inner-intro"><span className="eyebrow">WORK MEMBERSHIP</span><h1>Твой доступ.<br/><span>Твои правила.</span></h1><p>Выбери удобный период подписки.</p></div>
-    {isActive(profile?.subscription) && <div className="work-panel"><strong>Доступ активен до {formatExpiry(profile.subscription.expiresAt)}</strong><small>Выбери новый период доступа или используй промокод.</small></div>}
-    <div className="plans-list">{PLANS.map((plan,index)=><article className={`plan-card ${index===1?'plan-featured':''}`} key={plan.id}>
-      <div className="plan-top"><span className="plan-number">0{index+1} / PLAN</span>{plan.tag && <span className="plan-tag">{plan.tag}</span>}</div>
-      <h2>{plan.name}</h2><p>{plan.note}</p><div className="plan-price">{plan.price}</div>
-      <button disabled={busy} className="button-secondary" onClick={()=>profile?selectPlan(plan.id):go("profile")}>{profile?'Выбрать тариф':'Открыть профиль'} <Icon name="arrow" size={18}/></button>
+    {isActive(profile?.subscription) && <div className="work-panel"><strong>{isVipPlan(profile.subscription.planId) ? "VIP-доступ (демо)" : "Доступ активен"} до {formatExpiry(profile.subscription.expiresAt)}</strong><small>Выбери новый период доступа или используй промокод.</small></div>}
+    <div className="plan-category" role="group" aria-label="Категория тарифов">
+      <button type="button" aria-pressed={!vip} onClick={()=>setCategory("standard")}>Обычные ключи</button>
+      <button type="button" aria-pressed={vip} onClick={()=>setCategory("vip")}>VIP-ключи <span>VIP</span></button>
+    </div>
+    {vip && <p className="vip-intro">WORK VIP · отдельный более производительный сервер (план). Годовой тариф экономит 2 000 ₽.</p>}
+    <div className={`plans-list ${vip?"vip-plans":""}`}>{(vip?VIP_PLANS:PLANS).map((plan,index)=><article className={`plan-card ${vip?'vip-plan-card':index===1?'plan-featured':''}`} key={plan.id}>
+      <div className="plan-top"><span className="plan-number">{vip?"VIP-КЛЮЧ":`0${index+1} / PLAN`}</span>{plan.tag && <span className="plan-tag">{plan.tag}</span>}</div>
+      {vip?<><div className="plan-price">{plan.price}</div><p>{plan.name} · {plan.note}</p></>:<><h2>{plan.name}</h2><p>{plan.note}</p><div className="plan-price">{plan.price}</div></>}
+      <button disabled={busy} className="button-secondary" onClick={()=>profile?(vip?setChosenVip(plan):selectPlan(plan.id)):go("profile")}>{profile?'Выбрать тариф':'Открыть профиль'} <Icon name="arrow" size={18}/></button>
     </article>)}</div>
     <button className="button-secondary work-spaced" onClick={()=>go("promo")}>У меня есть промокод <Icon name="gift"/></button>
+    {chosenVip&&<div className="vip-confirm-overlay" onClick={()=>setChosenVip(null)}>
+      <section role="dialog" aria-modal="true" aria-labelledby="vip-confirm-title" className="vip-confirm" onClick={e=>e.stopPropagation()}>
+        <span className="eyebrow">WORK VIP</span><h2 id="vip-confirm-title">VIP-ключ · {chosenVip.name}</h2>
+        <div className="plan-price">{chosenVip.price}</div><p>{chosenVip.days} дней · отдельный VIP-сервер (план).</p>
+        <p className="vip-confirm-note">Это демонстрация. Деньги не списываются, действующий VPN-ключ не выдаётся.</p>
+        <button className="button-primary" disabled={busy} onClick={()=>{const id=chosenVip.id;setChosenVip(null);selectPlan(id)}}>Активировать демо</button>
+        <button className="button-secondary work-spaced" onClick={()=>setChosenVip(null)}>Отмена</button>
+      </section>
+    </div>}
   </Section>;
 }
 
@@ -200,7 +217,8 @@ function ConnectPage({ go, profile }) {
   const active = isActive(profile?.subscription);
   const [copied,setCopied] = useState(false);
   const [copyError,setCopyError] = useState(false);
-  const key = "WORKVPN-PREVIEW-ACCESS";
+  const vip = isVipPlan(profile?.subscription?.planId);
+  const key = vip ? "WORKVPN-VIP-PREVIEW-ACCESS" : "WORKVPN-PREVIEW-ACCESS";
   async function copy() {
     try { await navigator.clipboard.writeText(key); setCopied(true); setCopyError(false); }
     catch { setCopyError(true); }
@@ -208,7 +226,7 @@ function ConnectPage({ go, profile }) {
   return <Section title="МОИ КЛЮЧИ" subtitle="Управление доступом" go={go}>
     <div className="connect-visual"><div className="connect-ring ring-one"/><div className="connect-ring ring-two"/><div className="connect-core"><Icon name="shield" size={54}/></div><span className="connect-status"><i/>{active?'ДОСТУП АКТИВЕН':'НЕТ АКТИВНЫХ КЛЮЧЕЙ'}</span></div>
     <div className="connect-panel"><span className="eyebrow">MY KEYS</span><h1>Твои<br/><span>ключи</span></h1>
-      {active ? <><div className="connect-info"><div><span>Статус</span><strong>{profile.subscription.planId==="promo"?"Пробный доступ":"Активен"}</strong></div><div><span>До</span><strong>{formatExpiry(profile.subscription.expiresAt)}</strong></div></div><div className="work-key"><small>Образец ключа · VPN не подключён</small><code>{key}</code></div><button className="button-primary" onClick={copy}>{copied?'Скопировано':'Копировать ключ'} <Icon name={copied?'check':'copy'}/></button>{copyError&&<p role="status">Не удалось скопировать. Выдели текст ключа вручную.</p>}</> : <p>Выбери тариф или активируй промокод, чтобы получить доступ.</p>}
+      {active ? <><div className="connect-info"><div><span>Статус</span><strong>{profile.subscription.planId==="promo"?"Пробный доступ":vip?"VIP (демо)":"Активен"}</strong></div><div><span>До</span><strong>{formatExpiry(profile.subscription.expiresAt)}</strong></div></div><div className="work-key"><small>{vip?"VIP · отдельный сервер (план) · образец ключа":"Образец ключа · VPN не подключён"}</small><code>{key}</code></div><button className="button-primary" onClick={copy}>{copied?'Скопировано':'Копировать ключ'} <Icon name={copied?'check':'copy'}/></button>{copyError&&<p role="status">Не удалось скопировать. Выдели текст ключа вручную.</p>}</> : <p>Выбери тариф или активируй промокод, чтобы получить доступ.</p>}
       <button className="button-secondary work-spaced" onClick={()=>go("plans")}>{active?'Управление подпиской':'Посмотреть тарифы'} <Icon name="arrow"/></button>
       {!active&&<button className="button-secondary work-spaced" onClick={()=>go("promo")}>Активировать промокод <Icon name="gift"/></button>}
     </div>
@@ -223,7 +241,7 @@ function ProfilePage({ go, status, profile, startPreview, openConsent, signOut, 
     {!profile && <div className="work-panel">{status==="consent"?<button className="button-primary" onClick={openConsent}>Продолжить регистрацию <Icon name="arrow"/></button>:status!=="pending"&&<button className="button-secondary" onClick={startPreview}>Открыть личный кабинет <Icon name="arrow"/></button>}</div>}
     <div className="section-heading profile-heading"><div><span className="eyebrow">ACCOUNT DETAILS</span><h2>Мой аккаунт</h2></div></div>
     <div className="profile-options">
-      <div className="profile-option"><span><Icon name="plans"/> Подписка</span><strong>{active?(profile.subscription.planId==='promo'?'Пробный доступ':'Активна'):'Не активна'}</strong></div>
+      <div className="profile-option"><span><Icon name="plans"/> Подписка</span><strong>{active?(profile.subscription.planId==='promo'?'Пробный доступ':isVipPlan(profile.subscription.planId)?'VIP (демо)':'Активна'):'Не активна'}</strong></div>
       <div className="profile-option"><span><Icon name="clock"/> Дата регистрации</span><strong>{formatDate(profile?.createdAt)}</strong></div>
       <div className="profile-option"><span><Icon name="shield"/> Согласие</span><strong>{profile?.consentVersion?'Есть':'—'}</strong></div>
       <div className="profile-option"><span><Icon name="headset"/> Поддержка</span><a href="https://t.me/Work_Vpn_Support">Написать</a></div>
@@ -365,7 +383,7 @@ export default function App() {
     setShowConsent(false);go(afterConsent);
   });
   const selectPlan=id=>run(async()=>{
-    const plan=PLANS.find(p=>p.id===id);if(!plan)return;
+    const plan=ALL_PLANS.find(p=>p.id===id);if(!plan)return;
     if(mode==="preview")updatePreview({paidSubscription:{planId:id,expiresAt:new Date(Date.now()+plan.days*86400000).toISOString()},notificationsRead:false});
     else {const r=await callApi("/subscription",{method:"POST",token,body:{planId:id}});setProfile(r.profile);}
     go("connect");

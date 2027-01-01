@@ -1134,3 +1134,51 @@ button:disabled{opacity:.55;cursor:not-allowed}
 
 /* Hide only the home header greeting; retain its layout. */
 .hero .header-text { visibility: hidden; }
+
+/* Standard / VIP plan categories. Keep other screens unchanged. */
+.plan-category {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 5px;
+  margin: 0 0 16px;
+  border: 1px solid #28435e;
+  border-radius: 14px;
+  background: #0b1c2d;
+}
+.plan-category button {
+  min-height: 45px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 6px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: #91a7bc;
+  cursor: pointer;
+}
+.plan-category button[aria-pressed="true"] {background: #173b68; color: #eef6ff; border-color: #3a638b;}
+.plan-category button:focus-visible {outline: 2px solid #85beff; outline-offset: 2px;}
+.plan-category button span {color: #e7c787; border: 1px solid #816943; border-radius: 5px; font-size: 10px; padding: 3px 5px;}
+.vip-intro {color: #a4bbcf; font-size: 13px; line-height: 1.5; margin: 0 0 16px;}
+.vip-plans {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px;}
+.vip-plan-card {padding: 14px; border-color: #594f42; background: linear-gradient(145deg,#17263a,#0b1c2d 80%); min-width: 0; display: flex; flex-direction: column;}
+.vip-plan-card .plan-number {color: #e7c787;font-size: 10px;letter-spacing: .04em;}
+.vip-plan-card .plan-tag {font-size: 8px;color: #e7c787;background: #81694333;letter-spacing: 0;}
+.vip-plan-card .plan-price {margin: 12px 0 5px; font-size: clamp(20px, 5.5vw, 26px); white-space: nowrap;}
+.vip-plan-card p {margin: 0 0 13px; color: #9fb3c7;font-size: 12px;line-height: 1.5;flex: 1;}
+.vip-plan-card .button-secondary {color: #f0d7a1; border-color: #866c49; background: #11253a; min-height: 42px; padding: 8px; font-size: 12px; gap: 4px; justify-content: center;}
+.vip-plan-card .button-secondary svg {display: none;}
+.vip-plan-card:last-child {grid-column: 1 / -1;}
+.vip-confirm-overlay {position: fixed;inset: 0;z-index: 1000;background: #000a;display: flex;align-items: center;justify-content: center;padding: 16px;}
+.vip-confirm {width: min(100%, 400px);background:#10233a;border:1px solid #816943;border-radius:20px;padding:22px;box-shadow:0 12px 40px #0009;}
+.vip-confirm h2 {margin-top: 12px;}
+.vip-confirm p {color:#b0c1d4;line-height:1.55;font-size:14px;}
+.vip-confirm-note {margin:16px 0;padding:12px;border:1px solid #594f42;border-radius:12px;}
+@media(max-width:350px){.vip-plan-card{padding:10px}.vip-plan-card .plan-price{font-size:19px}.plan-category button{font-size:12px}}
